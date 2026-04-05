@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Messages</title>
+  <style>
+    body {
+      font-family: 'Franklin Gothic';
+      background-color: #fff8f5;
+      margin: 2cm;
+    }
+    h1 {
+      color: darkred;
+      text-align: center;
+    }
+    .messages {
+      margin-top: 30px;
+      padding: 20px;
+      border: 2px solid darkred;
+      border-radius: 10px;
+      background-color: #ffe5dc;
+      box-shadow: 0 0 6px rgba(0,0,0,0.3);
+    }
+    .message-item {
+      font-size: 18px;
+      margin-bottom: 10px;
+      padding: 8px;
+      border-bottom: 1px solid #ccc;
+    }
+    .timestamp {
+      font-size: 12px;
+      color: #555;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Submitted Messages</h1>
+  <div class="messages" id="messagesBox"></div>
+
+  <!-- ✅ Firebase + Firestore -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+    import { getFirestore, collection, query, orderBy, onSnapshot } 
+      from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDp2RuWU0V_9gmLRAUCsr6OmJqHjdC_w_U",
+      authDomain: "say-something-project-47035.firebaseapp.com",
+      projectId: "say-something-project-47035",
+      storageBucket: "say-something-project-47035.firebasestorage.app",
+      messagingSenderId: "38434860734",
+      appId: "1:38434860734:web:b7b5e706e5cb858adbf8ef",
+      measurementId: "G-KEQQ6DS3HN"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const box = document.getElementById("messagesBox");
+    const q = query(collection(db, "messages"), orderBy("timestamp"));
+
+    // Listen for new messages in real time
+    onSnapshot(q, (snapshot) => {
+      if (snapshot.empty) {
+        box.innerHTML = "<p>No messages yet.</p>";
+      } else {
+        box.innerHTML = "";
+        snapshot.forEach((doc) => {
+          const data = doc.data();
+          const time = new Date(data.timestamp).toLocaleString();
+          box.innerHTML += `
+            <div class="message-item">
+              <strong>${data.user || "Anonymous"}:</strong> ${data.text || ""}
+              <div class="timestamp">Sent at ${time}</div>
+            </div>`;
+        });
+      }
+    });
+  </script>
+</body>
+</html>
